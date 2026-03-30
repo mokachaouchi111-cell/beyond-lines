@@ -1,0 +1,10 @@
+{
+  "name": "beyond-lines-monorepo",
+  "private": true,
+  "scripts": {
+    "install:web": "npm --prefix apps/web install",
+    "dev:web": "npm --prefix apps/web run dev",
+    "build:web": "npm --prefix apps/web run build",
+    "dev:api": "uvicorn app.main:app --reload --app-dir apps/api"
+  }
+}

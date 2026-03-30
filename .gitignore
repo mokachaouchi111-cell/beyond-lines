@@ -1,0 +1,9 @@
+node_modules
+dist
+.env
+.venv
+__pycache__
+*.pyc
+apps/web/dist
+apps/api/beyond_lines.db
+beyond_lines.db
