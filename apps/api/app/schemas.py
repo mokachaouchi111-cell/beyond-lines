@@ -7,8 +7,12 @@ class Actor(BaseModel):
     id: int
     username: str | None = None
     first_name: str | None = None
+    last_name: str | None = None
     role: str = "visitor"
     telegram_status: str | None = None
+    language_code: str | None = None
+    is_premium: bool | None = None
+    photo_url: str | None = None
 
 
 class StorySummary(BaseModel):

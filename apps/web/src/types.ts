@@ -50,8 +50,12 @@ export interface Actor {
   id: number;
   username?: string | null;
   first_name?: string | null;
+  last_name?: string | null;
   role: "visitor" | "architect";
   telegram_status?: string | null;
+  language_code?: string | null;
+  is_premium?: boolean | null;
+  photo_url?: string | null;
 }
 
 export interface GhostPresence {

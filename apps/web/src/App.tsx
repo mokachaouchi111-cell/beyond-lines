@@ -4,11 +4,12 @@ import { AdminWorkbench } from "./components/AdminWorkbench";
 import { AmbiencePulse } from "./components/AmbiencePulse";
 import { ArchitectFab } from "./components/ArchitectFab";
 import { FeedBrowser } from "./components/FeedBrowser";
+import { ProfilePanel } from "./components/ProfilePanel";
 import { SignalPanel } from "./components/SignalPanel";
 import { StoryInspector } from "./components/StoryInspector";
 import { buildUserProgress, evaluateCase, getCaseFile, getNextRankLabel } from "./lib/analysis";
 import { connectPresence, createSession, fetchAdminStories, fetchPulses, fetchStories, unlockStory } from "./lib/api";
-import { getDevActorOverride, getFallbackActor, getTelegramInitData, initTelegramShell } from "./lib/telegram";
+import { getDevActorOverride, getFallbackActor, getTelegramActorSnapshot, getTelegramInitData, initTelegramShell } from "./lib/telegram";
 import type { Actor, AnalysisResult, CommentPulse, GhostPresence, Story } from "./types";
 
 const levelOrder = ["all", "Beginner", "Advanced", "Expert"] as const;
@@ -31,6 +32,7 @@ export default function App() {
   const [actor, setActor] = useState<Actor>(getFallbackActor());
   const [ghosts, setGhosts] = useState<GhostPresence[]>([]);
   const [mode, setMode] = useState<"explore" | "admin">("explore");
+  const [showProfile, setShowProfile] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [selectedLevel, setSelectedLevel] = useState<(typeof levelOrder)[number]>("all");
   const [showArchitectPulse, setShowArchitectPulse] = useState(false);
@@ -50,11 +52,19 @@ export default function App() {
       const devActor = getDevActorOverride();
       if (devActor) {
         setActor(devActor);
+        return;
+      }
+      const snapshot = getTelegramActorSnapshot();
+      if (snapshot) {
+        setActor((current) => ({ ...current, ...snapshot }));
       }
       return;
     }
     createSession(initData)
-      .then((session) => setActor(session.actor))
+      .then((session) => {
+        const snapshot = getTelegramActorSnapshot();
+        setActor({ ...session.actor, ...(snapshot ?? {}) });
+      })
       .catch(() => setActor(getFallbackActor()));
   }, [initData]);
 
@@ -211,6 +221,9 @@ export default function App() {
           <button type="button" className={mode === "explore" ? "active" : ""} onClick={() => setMode("explore")}>
             Home
           </button>
+          <button type="button" onClick={() => setShowProfile(true)}>
+            Profile
+          </button>
           <span className="actor-chip">{actor.role === "architect" ? "Architect" : "Archivist"}</span>
         </nav>
       </header>
@@ -338,6 +351,17 @@ export default function App() {
             setStories((current) => upsertStory(current, story));
             setSelectedStory(story);
           }}
+        />
+      )}
+
+      {showProfile && (
+        <ProfilePanel
+          actor={actor}
+          progress={progress}
+          likedCount={likedSlugs.length}
+          unlockedCount={unlockedSlugs.length}
+          currentStory={selectedStory}
+          onClose={() => setShowProfile(false)}
         />
       )}
     </div>

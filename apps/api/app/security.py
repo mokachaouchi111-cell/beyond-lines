@@ -19,8 +19,12 @@ def _build_actor(user_payload: dict, admin_ids: set[int], telegram_status: str |
         id=user_id,
         username=user_payload.get("username"),
         first_name=user_payload.get("first_name"),
+        last_name=user_payload.get("last_name"),
         role="architect" if is_architect else "visitor",
         telegram_status=telegram_status,
+        language_code=user_payload.get("language_code"),
+        is_premium=user_payload.get("is_premium"),
+        photo_url=user_payload.get("photo_url"),
     )
 
 
@@ -49,7 +53,17 @@ async def verify_telegram_init_data(init_data: str) -> Actor:
     admin_ids = set(settings.admin_user_ids)
 
     if settings.allow_dev_admin and init_data == "dev-architect":
-        return Actor(id=999001, username="architect", first_name="Beyond", role="architect", telegram_status="developer")
+        return Actor(
+            id=999001,
+            username="architect",
+            first_name="Beyond",
+            last_name="Architect",
+            role="architect",
+            telegram_status="developer",
+            language_code="ar",
+            is_premium=True,
+            photo_url=None,
+        )
 
     if not init_data:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Missing Telegram init data.")
